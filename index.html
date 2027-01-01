@@ -42,6 +42,8 @@ ol.flow{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:re
 .states b{font-size:18px;display:block}
 .ok b{color:var(--green)}.no b{color:var(--muted)}.unk b{color:var(--amber)}
 .states p{margin:6px 0 0;font-size:15.5px}
+.ask{margin-top:14px}.ask h4{font-size:18px;margin:0}.ask h5{font-size:15px;margin:16px 0 6px}.ask p{margin:2px 0 0;font-size:14.5px}
+.raw{white-space:pre-wrap;font-size:15px;line-height:1.75}.raw.q{background:var(--soft);border-radius:8px;padding:12px 16px}
 ul{margin:0;padding-left:1.25em}li{margin:4px 0}
 footer{margin-top:60px;border-top:1px solid var(--line);padding:22px 0 44px;color:var(--muted);font-size:14.5px}
 @media(max-width:760px){
@@ -87,9 +89,77 @@ th,td{border:0;padding:3px 0}td::before{content:attr(data-l);display:block;font-
 <tr><th class="p1">P1Research</th><td data-l="資料">波動、財報與期權</td><td data-l="整理後的內容">只在策略詢問時出現：實際波動、布林區間、各到期日 IV、財報日、買權的價格、Delta 與未平倉量</td></tr>
 </tbody></table>
 <div class="note"><p><b>紀錄上限 50 則，</b>滿了會刪除最舊的；其中 5 分鐘檢查最多占 20 則，避免擠掉研究內容。Claude 整理出的結論不算在 T1 或 P1 的回覆裡。</p></div>
-<!-- ASK-LOG:START 實際詢問紀錄原文放在這裡 -->
+<!-- ASK-LOG:START -->
 <h3>實際詢問與回覆原文</h3>
-<p class="muted">尚未放上。</p>
+<p>目前 2 則，是同一次 QQQ 策略詢問，T1 與 P1Research 各一則。內容是當時的資料，不是即時行情。</p>
+<article class="card ask">
+<h4><span class="t1">T1（T1MCP）</span> · 策略詢問</h4>
+<p class="muted">2027/01/01 23:38（台灣時間） · 已收到完整回覆</p>
+<h5>詢問內容</h5>
+<div class="raw q">最新報價：QQQ、SPY（get_quotes）
+盤中 VWAP、量比與指標：SPY、QQQ（get_us_intraday）</div>
+<h5>回覆</h5>
+<div class="raw">【報價】
+QQQ：661.96（-0.08%），盤後價格；開 668.35、高 669.53、低 656.97、昨收 662.52、成交量 34,307,074；01/01 08:59，Shioaji
+SPY：722.47（-0.13%），盤後價格；開 728.34、高 729.18、低 718.71、昨收 723.38、成交量 65,499,483；01/01 08:59，Shioaji
+
+【盤中資料】
+SPY（12/31 盤中）：VWAP 722.67，量比 無資料；開盤 15 分 725.23–729.15、盤前 726.16–728.28、前一日 726.93–736.98
+　5 分 K EMA9／20／50／200：722.77／722.33／722.21／727.04；RSI 60.5；最後一根 01/01 08:59
+QQQ（12/31 盤中）：VWAP 661.78，量比 無資料；開盤 15 分 664.67–669.53、盤前 664.74–669.63、前一日 665.42–677.92
+　5 分 K EMA9／20／50／200：662.06／661.5／661.17／666.26；RSI 61.78；最後一根 01/01 08:59</div>
+</article>
+<article class="card ask">
+<h4><span class="p1">P1Research</span> · 策略詢問</h4>
+<p class="muted">2027/01/01 23:38（台灣時間） · 已收到完整回覆</p>
+<h5>詢問內容</h5>
+<div class="raw q">日線趨勢、均線與 CE：QQQ、SPY（trend_signals）
+近期新聞：QQQ（market_news）
+實際波動與布林通道：QQQ（volatility）
+各到期日的隱含波動（IV）：QQQ（implied_volatility）
+財報日期：QQQ（earnings_calendar）
+買權合約：QQQ（options_chain）</div>
+<h5>回覆</h5>
+<div class="raw">【日線趨勢】
+QQQ（12/31 日線）：收盤 662.52，剛轉強循環第 6 天，CE 偏多（12/17 轉變），CE 停損線 656.62
+　EMA5／20／40：669.65／664.56／668.86；EMA200：676.79（向下）
+　P1 說明：CE has turned bullish and an entry is open, but the cycle is Bull Entry and price is under a bearish EMA200: a counter-trend rebound with high risk; size down and respect the CE stop.
+SPY（12/31 日線）：收盤 723.41，下降末段循環第 1 天，CE 偏多（12/17 轉變），CE 停損線 720.11
+　EMA5／20／40：729.7／726.67／731.45；EMA200：731.61（向下）
+　P1 說明：CE has turned bullish and an entry is open, but the cycle is Bear End and price is under a bearish EMA200: a counter-trend rebound with high risk; size down and respect the CE stop.
+
+【新聞（時間依來源標示）】
+QQQ：
+　・12/31 12:38 America Had the AI Hype, But These 5 Global ETFs Got the Bigger Payoff in 2026（Benzinga）
+　・12/31 01:30 Anthropic Jumped 13% Before Joining the Nasdaq-100, Then Fell 4.2% on Day One（The Motley Fool）
+　・12/30 09:56 Nasdaq Composite Today: What Investors Need to Know at the Opening Bell（24/7 Wall Street）
+
+【波動】
+QQQ：實際波動 20 日 27.57%、60 日 34.24%，量比 0.82，ATR5／20：11.54／14.96；布林 622.84–695.23
+
+【隱含波動】
+QQQ（12/31 收盤）：2027-01-04 14.3%、2027-01-05 17.4%、2027-01-06 18.8%、2027-01-07 19.6%、2027-01-08 20.9%、2027-01-11 19.4%、2027-01-12 19.9%、2027-01-13 20.6%、2027-01-14 20.3%、2027-01-15 21.5%、2027-01-22 20.9%、2027-01-29 21.6%、2027-02-05 21.8%、2027-02-12 22.1%、2027-02-19 21.7%、2027-02-26 22.4%
+
+【財報】
+QQQ：這段期間沒有財報
+
+【買權（最近成交價）】
+QQQ（現價 662.52，共 20 個合約，列出最接近現價的 12 個）
+　・2027-02-19 Call 635：42.2，Delta 0.71、IV 25.2%、未平倉 2,096
+　・2027-02-19 Call 640：38.1，Delta 0.68、IV 24.8%、未平倉 1,542
+　・2027-02-19 Call 645：34.78，Delta 0.65、IV 24.0%、未平倉 2,716
+　・2027-02-19 Call 650：30.88，Delta 0.62、IV 23.2%、未平倉 6,811
+　・2027-02-19 Call 655：27.41，Delta 0.59、IV 22.7%、未平倉 4,377
+　・2027-02-19 Call 660：24.31，Delta 0.55、IV 22.3%、未平倉 4,296
+　・2027-02-19 Call 665：21.2，Delta 0.52、IV 21.7%、未平倉 9,170
+　・2027-02-19 Call 670：18.47，Delta 0.48、IV 21.0%、未平倉 5,422
+　・2027-02-19 Call 675：15.71，Delta 0.44、IV 20.5%、未平倉 9,649
+　・2027-02-19 Call 680：13.35，Delta 0.4、IV 20.3%、未平倉 15,398
+　・2027-02-19 Call 685：11.08，Delta 0.35、IV 19.5%、未平倉 9,073
+　・2027-02-19 Call 690：9.2，Delta 0.31、IV 19.0%、未平倉 14,585
+
+使用點數：13 點。</div>
+</article>
 <!-- ASK-LOG:END -->
 </section>
 
