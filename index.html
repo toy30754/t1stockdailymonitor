@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>美股監控：背景詢問與盤中條件檢查</title>
+<meta name="description" content="說明美股監控在背景向 T1 與 P1Research 問了什麼、會收到什麼回覆，以及盤中條件檢查如何判斷。">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F3F5F9,#0E1623);--card:light-dark(#FFFFFF,#172234);--ink:light-dark(#15243A,#E8EEF7);--muted:light-dark(#566780,#A3B1C6);--line:light-dark(#DDE4EE,#2B3A52);--blue:light-dark(#2864D7,#82ABFF);--soft:light-dark(#ECF2FA,#1F2E46);--green:light-dark(#137A54,#63D2A4);--amber:light-dark(#9A5A00,#F2B85C);--navy:#152844}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-wrap:anywhere}
+.wrap{max-width:1080px;margin:auto;padding:0 max(16px,4vw)}
+header{background:var(--navy);color:#fff;padding:clamp(32px,6vw,64px) 0}
+h1{font-size:clamp(29px,5vw,44px);line-height:1.2;margin:0 0 14px;text-wrap:balance}
+header p{color:#D3DEEE;max-width:44em;margin:0}
+.jump{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:28px}
+.jump a{color:#fff;text-decoration:none;background:#213A5E;border-radius:10px;padding:18px 20px}
+.jump a:hover{background:#2A4872}
+.jump b{display:block;font-size:19px;margin-bottom:4px}
+.jump span{color:#D3DEEE;font-size:15px}
+a:focus-visible{outline:3px solid #82ABFF;outline-offset:3px}
+section{padding:clamp(36px,5vw,60px) 0 0}
+h2{font-size:clamp(24px,3.4vw,32px);line-height:1.3;margin:0 0 8px}
+h3{font-size:19px;margin:34px 0 10px}
+p{margin:0 0 12px;max-width:46em}
+.muted{color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:clamp(16px,2.5vw,26px)}
+.note{background:var(--soft);border-radius:10px;padding:16px 20px;margin-top:20px}
+.note p{margin:0}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:15.5px}
+th,td{text-align:left;vertical-align:top;padding:12px 16px;border-bottom:1px solid var(--line)}
+tr:last-child>*{border-bottom:0}
+thead th{background:var(--soft);font-size:14.5px}
+tbody th{white-space:nowrap}
+.t1{color:var(--blue);font-weight:700}.p1{color:var(--green);font-weight:700}
+ol.flow{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;counter-reset:n}
+.flow li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+.flow b{display:block;font-size:17px;margin-bottom:6px}
+.flow .when{color:var(--blue);font-weight:700;font-size:14.5px;display:block}
+.states{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.states b{font-size:18px;display:block}
+.ok b{color:var(--green)}.no b{color:var(--muted)}.unk b{color:var(--amber)}
+.states p{margin:6px 0 0;font-size:15.5px}
+ul{margin:0;padding-left:1.25em}li{margin:4px 0}
+footer{margin-top:60px;border-top:1px solid var(--line);padding:22px 0 44px;color:var(--muted);font-size:14.5px}
+@media(max-width:760px){
+ol.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.states,.jump{grid-template-columns:1fr}
+thead{display:none}table,tbody,tr,th,td{display:block}tr{padding:12px 16px;border-bottom:1px solid var(--line)}tr:last-child{border:0}
+th,td{border:0;padding:3px 0}td::before{content:attr(data-l);display:block;font-size:13.5px;color:var(--muted);margin-top:6px}tbody th{white-space:normal;font-size:17px}}
+@media(max-width:420px){ol.flow{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{header{background:none;color:#000}header p,.jump span{color:#333}.jump a{color:#000;background:none;border:1px solid #999}.card,tr,.flow li{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>美股監控：背景詢問與盤中條件檢查</h1>
+<p>T1 提供報價與 K 線，P1Research 提供日線趨勢、新聞與期權資料。程式在背景向兩邊詢問，再依你設定的條件逐根 K 棒檢查。</p>
+<nav class="jump" aria-label="本頁內容">
+<a href="#asks"><b>T1 與 P1 背景詢問</b><span>什麼時候問、問了什麼、會收到什麼</span></a>
+<a href="#checks"><b>盤中條件檢查是什麼</b><span>每 5 分鐘怎麼判斷條件是否成立</span></a>
+</nav>
+</div></header>
+
+<main class="wrap">
+<section id="asks">
+<h2>T1 與 P1 背景詢問</h2>
+<p>共有四種情況會在背景詢問。每次都會留下紀錄：時間、問的對象、用途、問題、回覆與結果。</p>
+<table>
+<thead><tr><th>用途</th><th>什麼時候問</th><th>問 T1</th><th>問 P1Research</th></tr></thead>
+<tbody>
+<tr><th>每小時研究</th><td data-l="什麼時候問">開盤後每滿一小時，正常交易日 6 次。預設關閉</td><td data-l="問 T1">最新報價；盤中 VWAP、量比與指標</td><td data-l="問 P1Research">日線趨勢、均線與 CE；近期新聞</td></tr>
+<tr><th>策略詢問</th><td data-l="什麼時候問">在 Telegram 問「QQQ 策略」這類問題時</td><td data-l="問 T1">最新報價；盤中 VWAP、量比與指標</td><td data-l="問 P1Research">日線趨勢、近期新聞、實際波動與布林通道、各到期日的隱含波動、財報日期、買權合約</td></tr>
+<tr><th>5 分鐘檢查</th><td data-l="什麼時候問">正常盤每根 5 分 K 收線後</td><td data-l="問 T1">今天的 1 分 K；條件需要時再加近五年日 K、近一個月 5 分 K</td><td data-l="問 P1Research">不問</td></tr>
+<tr><th>Telegram 查價</th><td data-l="什麼時候問">在 Telegram 查一檔股票時</td><td data-l="問 T1">最新報價</td><td data-l="問 P1Research">不問</td></tr>
+</tbody></table>
+
+<h3>回覆會包含哪些欄位</h3>
+<table>
+<thead><tr><th>對象</th><th>資料</th><th>整理後的內容</th></tr></thead>
+<tbody>
+<tr><th class="t1">T1</th><td data-l="資料">報價</td><td data-l="整理後的內容">現價與漲跌幅、價格類型（盤中或盤後）、開高低、昨收、成交量、時間與來源</td></tr>
+<tr><th class="t1">T1</th><td data-l="資料">盤中資料</td><td data-l="整理後的內容">VWAP、量比、開盤 15 分鐘與盤前區間、前一日區間、5 分 K EMA 9／20／50／200、RSI</td></tr>
+<tr><th class="p1">P1Research</th><td data-l="資料">日線趨勢</td><td data-l="整理後的內容">收盤價、循環階段與天數、CE 方向與停損線、EMA 5／20／40／200、P1 的英文說明</td></tr>
+<tr><th class="p1">P1Research</th><td data-l="資料">新聞</td><td data-l="整理後的內容">時間、標題與來源，標題保留英文</td></tr>
+<tr><th class="p1">P1Research</th><td data-l="資料">波動、財報與期權</td><td data-l="整理後的內容">只在策略詢問時出現：實際波動、布林區間、各到期日 IV、財報日、買權的價格、Delta 與未平倉量</td></tr>
+</tbody></table>
+<div class="note"><p><b>紀錄上限 50 則，</b>滿了會刪除最舊的；其中 5 分鐘檢查最多占 20 則，避免擠掉研究內容。Claude 整理出的結論不算在 T1 或 P1 的回覆裡。</p></div>
+<!-- ASK-LOG:START 實際詢問紀錄原文放在這裡 -->
+<h3>實際詢問與回覆原文</h3>
+<p class="muted">尚未放上。</p>
+<!-- ASK-LOG:END -->
+</section>
+
+<section id="checks">
+<h2>盤中條件檢查是什麼</h2>
+<p>你先為股票設好條件，例如「5 分 K 收盤高於 140，而且在 VWAP 上方」。美股正常盤時，程式每根 5 分 K 收線後取得 T1 資料，核對條件是否成立。它只做觀察與提醒，不會下單，也不知道你有沒有進場。</p>
+
+<h3>一次檢查的流程</h3>
+<ol class="flow">
+<li><span class="when">每 5 分鐘</span><b>等 K 棒收線</b>只用已經收完的 K 棒，不用還在跳動的價格。</li>
+<li><span class="when">收線後 10 秒起</span><b>向 T1 取資料</b>缺資料就重試，最多 6 次，最後一次在收線後 250 秒。</li>
+<li><span class="when">資料完整才做</span><b>逐項核對</b>同一組條件必須全部同時成立，才算符合。</li>
+<li><span class="when">狀態改變時</span><b>記錄或通知</b>成立時通知一次；不再符合後重新成立，才會再通知。</li>
+</ol>
+
+<h3>檢查結果有三種</h3>
+<div class="states">
+<div class="card ok"><b>符合</b><p>資料完整，所有條件都成立。</p></div>
+<div class="card no"><b>不符合</b><p>資料完整，至少一項沒有成立。</p></div>
+<div class="card unk"><b>無法確認</b><p>資料延遲、缺少分鐘 K 線，或 K 棒還沒收線。不會猜測，也不會當成符合。</p></div>
+</div>
+<p class="muted" style="margin-top:14px">同一檔連續 3 根 5 分 K 無法判定時，會視為監控資料中斷；這段期間可能漏掉通知。</p>
+
+<h3>可以檢查哪些條件</h3>
+<table>
+<thead><tr><th>類型</th><th>檢查什麼</th><th>說法範例</th></tr></thead>
+<tbody>
+<tr><th>價格</th><td data-l="檢查什麼">K 棒收盤價高於或低於某價位，可要求連續幾根。沒特別說就看 5 分 K，也能用 15 分 K 或日 K</td><td data-l="說法範例">NVDA 連續 2 根 5 分 K 收在 140 上方通知</td></tr>
+<tr><th>進場</th><td data-l="檢查什麼">先回測再收復、突破後回測，或價格進入指定區間</td><td data-l="說法範例">先回測 138 以下，再收復 140 通知，跌破 136 取消</td></tr>
+<tr><th>停損與目標</th><td data-l="檢查什麼">「硬停損」和「目標」盤中碰到就算；只說「停損」則看 K 棒收盤跌破</td><td data-l="說法範例">NVDA 硬停損 136／NVDA 目標 150</td></tr>
+<tr><th>參考價位</th><td data-l="檢查什麼">在 VWAP、昨收、昨高低、今日開盤、開盤區間或日線均線的上方或下方</td><td data-l="說法範例">NVDA 連續 3 根 5 分 K 收在 VWAP 上方才通知</td></tr>
+<tr><th>量能</th><td data-l="檢查什麼">同時段量比，或這根量相對前幾根均量。「量價確認」是指在 VWAP 上方，且同時段量比至少 1.2 倍</td><td data-l="說法範例">同時段量比 1.2 倍以上</td></tr>
+<tr><th>動能與 CE</th><td data-l="檢查什麼">5 分 K MACD 偏多或偏空；日線 CE（吊燈停損）偏多或偏空</td><td data-l="說法範例">動能偏多／CE 偏多</td></tr>
+<tr><th>大盤與同業</th><td data-l="檢查什麼">QQQ、SPY、SOXX 等是否同時符合，可要求全部或其中一個</td><td data-l="說法範例">QQQ、SPY 都在 VWAP 上方</td></tr>
+<tr><th>時間</th><td data-l="檢查什麼">幾點後才判斷，或幾點後不再通知，以台灣時間為準</td><td data-l="說法範例">23:30 後才判斷／凌晨 2 點後不通知</td></tr>
+</tbody></table>
+<p class="muted" style="margin-top:14px">每檔最多一個進場、一個停損、兩個目標，只對指定的交易日有效。不支援 VIX、GEX、期貨、選擇權、RSI、布林通道與連續多日條件。</p>
+
+<h3>手動「檢查一次」和自動檢查的差別</h3>
+<table>
+<thead><tr><th>項目</th><th>手動「檢查一次」</th><th>自動 5 分鐘檢查</th></tr></thead>
+<tbody>
+<tr><th>啟動方式</th><td data-l="手動">在監控面板按一下，只跑一次</td><td data-l="自動">Telegram 服務運作時，正常盤自動執行</td></tr>
+<tr><th>會不會通知</th><td data-l="手動">不會，結果只供觀察，不能當成正式警報</td><td data-l="自動">開啟通知後才會傳到 Telegram；試跑期間只記錄</td></tr>
+<tr><th>非交易時段</th><td data-l="手動">仍會查報價，但不判定條件</td><td data-l="自動">等待，不檢查</td></tr>
+<tr><th>背景詢問紀錄</th><td data-l="手動">不列入</td><td data-l="自動">每根 K 棒一則</td></tr>
+</tbody></table>
+
+<div class="note"><p><b>這不是即時報價。</b>碰到停損或目標，也要等 5 分 K 收線後才會發現。VWAP 由分鐘 K 線估算，收到通知時價格可能已經變動。</p></div>
+</section>
+</main>
+<footer><div class="wrap">整理日期：2027/01/02（台灣時間）。內容僅供研究，不是投資建議。</div></footer>
+</body>
+</html>
